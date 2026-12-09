@@ -4,7 +4,7 @@ I build and maintain the systems that keep data running — secure, available, a
 
 ---
 
-## 🚀 Featured Database Engineering Projects
+## 🚀 Featured Cloud & Database Engineering Projects
 
 ### 1. Encrypting Azure SQL Database: TDE, Cell-Level Encryption and Always Encrypted
 
@@ -73,7 +73,61 @@ flowchart LR
 
 ---
 
-### 2. Horizontally Sharded Multi-Write-Primary Azure SQL Platform
+### 2. Terraform on AWS: From One Configuration to Seven Independent Components
+
+`Terraform` · `AWS` · `S3 Remote State` · `Application Load Balancer` · `Auto Scaling` · `RDS MySQL` · `AWS CLI`
+
+Built a load-balanced, auto-scaling web stack with a MySQL database on AWS, entirely in Terraform, then split it from one configuration into seven components that each keep their own state.
+
+This project addresses the risk of a single state file: one bad change can affect everything. Separating state by component limits the damage to one part, at the cost of ordering deployments by hand, which the next step (reusable modules) builds on.
+
+#### What I Focused On
+
+- Isolating state per component in S3 with native locking, and connecting components only through outputs and `terraform_remote_state`
+- Replacing servers without downtime using `create_before_destroy` behind an Auto Scaling group and load balancer
+- Working around a sandbox IAM policy that denied `ImportKeyPair` by creating the key pair with `terraform_data` and provisioners, with the trade-offs documented
+- Keeping state, keys and personal settings out of the repository, with pinned provider versions and committed lock files
+
+#### Repository
+
+→ [View Terraform AWS Labs](https://github.com/hardeymolhar/terraform-aws-labs)
+
+#### 🏗 System Architecture
+
+```mermaid
+flowchart LR
+
+    subgraph State Layer
+        S3[S3 State Bucket]
+    end
+
+    subgraph Foundation
+        NET[network]
+        KEY[ssh-key]
+        DB[mysql - RDS]
+    end
+
+    subgraph Services
+        ALB[alb]
+        ASG[webserver-cluster - ASG]
+        EC2[webserver-single]
+    end
+
+    NET -->|subnets, security groups| ALB
+    NET --> ASG
+    NET --> EC2
+    ALB -->|target group| ASG
+    KEY -->|key pair| ASG
+    KEY --> EC2
+    DB -->|DB address| ASG
+    DB --> EC2
+    Foundation -.->|remote state| S3
+    Services -.->|remote state| S3
+```
+
+---
+
+### 3. Horizontally Sharded Multi-Write-Primary Azure SQL Platform
 
 `Terraform` · `Azure SQL Database` · `Elastic Database Client Library` · `.NET` · `Azure Key Vault` · `T-SQL`
 
@@ -145,6 +199,7 @@ flowchart LR
 **Cloud, Automation & Tooling**
 
 ![Azure](https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
 ![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=for-the-badge&logo=ansible&logoColor=white)
 ![Azure Key Vault](https://img.shields.io/badge/Key_Vault-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
